@@ -1172,6 +1172,11 @@ button {
   margin: 0 auto;
 }
 
+.team-grid--single {
+  grid-template-columns: 1fr;
+  max-width: 440px;
+}
+
 .team-card {
   background: var(--bg-card);
   border: 1px solid var(--border);
