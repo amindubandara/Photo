@@ -1,0 +1,323 @@
+document.addEventListener("DOMContentLoaded", () => {
+  const header = document.getElementById("siteHeader");
+  const menuToggle = document.getElementById("menuToggle");
+  const drawerNav = document.getElementById("drawerNav");
+
+  // Header scroll state
+  const updateHeader = () => {
+    header.classList.toggle("scrolled", window.scrollY > 24);
+  };
+  window.addEventListener("scroll", updateHeader, { passive: true });
+  updateHeader();
+
+  // Drawer menu toggle
+  if (menuToggle && drawerNav) {
+    menuToggle.addEventListener("click", () => {
+      const isOpen = drawerNav.classList.toggle("open");
+      menuToggle.setAttribute("aria-expanded", String(isOpen));
+      drawerNav.setAttribute("aria-hidden", String(!isOpen));
+    });
+
+    drawerNav.querySelectorAll("a").forEach((link) => {
+      link.addEventListener("click", () => {
+        drawerNav.classList.remove("open");
+        menuToggle.setAttribute("aria-expanded", "false");
+        drawerNav.setAttribute("aria-hidden", "true");
+      });
+    });
+  }
+
+  // Auto-Playing Slideshow
+  const slides = Array.from(document.querySelectorAll("#slideshowTrack .slide"));
+  const slideTitle = document.getElementById("slideTitle");
+  const slideCaption = document.getElementById("slideCaption");
+  const slidePrev = document.getElementById("slidePrev");
+  const slideNext = document.getElementById("slideNext");
+  const slideToggle = document.getElementById("slideToggle");
+  const slideDotsWrap = document.getElementById("slideDots");
+  const slideshowStage = document.getElementById("slideshowStage");
+
+  if (slides.length && slideDotsWrap) {
+    let slideIndex = 0;
+    let isPlaying = true;
+    let timerId = null;
+
+    const dots = slides.map((_, idx) => {
+      const dot = document.createElement("button");
+      dot.className = idx === 0 ? "slide-dot active" : "slide-dot";
+      dot.setAttribute("aria-label", `Go to slide ${idx + 1}`);
+      dot.addEventListener("click", () => {
+        goToSlide(idx);
+        restartTimer();
+      });
+      slideDotsWrap.appendChild(dot);
+      return dot;
+    });
+
+    const goToSlide = (nextIdx) => {
+      slides[slideIndex].classList.remove("active");
+      dots[slideIndex].classList.remove("active");
+
+      slideIndex = (nextIdx + slides.length) % slides.length;
+
+      const activeSlide = slides[slideIndex];
+      activeSlide.classList.add("active");
+      dots[slideIndex].classList.add("active");
+
+      if (slideTitle) slideTitle.textContent = activeSlide.dataset.title || "";
+      if (slideCaption) slideCaption.innerHTML = activeSlide.dataset.caption || "";
+    };
+
+    const startTimer = () => {
+      stopTimer();
+      if (!isPlaying) return;
+      timerId = window.setInterval(() => goToSlide(slideIndex + 1), 4200);
+    };
+
+    const stopTimer = () => {
+      if (timerId) {
+        clearInterval(timerId);
+        timerId = null;
+      }
+    };
+
+    const restartTimer = () => {
+      if (isPlaying) startTimer();
+    };
+
+    if (slidePrev) {
+      slidePrev.addEventListener("click", () => {
+        goToSlide(slideIndex - 1);
+        restartTimer();
+      });
+    }
+
+    if (slideNext) {
+      slideNext.addEventListener("click", () => {
+        goToSlide(slideIndex + 1);
+        restartTimer();
+      });
+    }
+
+    if (slideToggle) {
+      slideToggle.addEventListener("click", () => {
+        isPlaying = !isPlaying;
+        slideToggle.textContent = isPlaying ? "Pause" : "Play";
+        slideToggle.setAttribute("aria-label", isPlaying ? "Pause slideshow" : "Play slideshow");
+        if (isPlaying) startTimer();
+        else stopTimer();
+      });
+    }
+
+    if (slideshowStage) {
+      slideshowStage.addEventListener("mouseenter", stopTimer);
+      slideshowStage.addEventListener("mouseleave", () => {
+        if (isPlaying) startTimer();
+      });
+    }
+
+    startTimer();
+  }
+
+  // Gallery Filtering
+  const filterButtons = document.querySelectorAll(".filter-btn");
+  const frameCards = Array.from(document.querySelectorAll(".frame-card"));
+
+  const getVisibleCards = () =>
+    frameCards.filter((card) => !card.classList.contains("is-hidden"));
+
+  filterButtons.forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const filter = btn.dataset.filter;
+
+      filterButtons.forEach((b) => {
+        const isActive = b === btn;
+        b.classList.toggle("active", isActive);
+        b.setAttribute("aria-selected", String(isActive));
+      });
+
+      frameCards.forEach((card) => {
+        const matches = filter === "all" || card.dataset.category === filter;
+        card.classList.toggle("is-hidden", !matches);
+      });
+    });
+  });
+
+  // Lightbox Modal
+  const lightbox = document.getElementById("lightbox");
+  const lightboxBackdrop = document.getElementById("lightboxBackdrop");
+  const lightboxClose = document.getElementById("lightboxClose");
+  const lightboxPrev = document.getElementById("lightboxPrev");
+  const lightboxNext = document.getElementById("lightboxNext");
+  const lightboxImage = document.getElementById("lightboxImage");
+  const lightboxTitle = document.getElementById("lightboxTitle");
+  const lightboxMeta = document.getElementById("lightboxMeta");
+  const lightboxCounter = document.getElementById("lightboxCounter");
+
+  let currentIndex = 0;
+  let lastTrigger = null;
+
+  const renderLightbox = () => {
+    const visibleCards = getVisibleCards();
+    if (!visibleCards.length) return;
+
+    currentIndex = (currentIndex + visibleCards.length) % visibleCards.length;
+    const card = visibleCards[currentIndex];
+    const img = card.querySelector("img");
+
+    lightboxImage.src = img.src;
+    lightboxImage.alt = img.alt;
+    lightboxTitle.textContent = card.dataset.title || "";
+    lightboxMeta.textContent = `${card.dataset.location || ""} — ${card.dataset.medium || ""}`;
+    lightboxCounter.textContent = `${currentIndex + 1} / ${visibleCards.length}`;
+  };
+
+  const openLightbox = (card, triggerEl) => {
+    const visibleCards = getVisibleCards();
+    currentIndex = Math.max(0, visibleCards.indexOf(card));
+    lastTrigger = triggerEl;
+
+    renderLightbox();
+    lightbox.classList.add("open");
+    lightbox.setAttribute("aria-hidden", "false");
+    document.body.style.overflow = "hidden";
+    lightboxClose.focus();
+  };
+
+  const closeLightbox = () => {
+    lightbox.classList.remove("open");
+    lightbox.setAttribute("aria-hidden", "true");
+    document.body.style.overflow = "";
+    if (lastTrigger) {
+      lastTrigger.focus();
+      lastTrigger = null;
+    }
+  };
+
+  frameCards.forEach((card) => {
+    const trigger = card.querySelector(".frame-trigger");
+    trigger.addEventListener("click", () => openLightbox(card, trigger));
+  });
+
+  lightboxClose.addEventListener("click", closeLightbox);
+  lightboxBackdrop.addEventListener("click", closeLightbox);
+  lightboxPrev.addEventListener("click", () => {
+    currentIndex -= 1;
+    renderLightbox();
+  });
+  lightboxNext.addEventListener("click", () => {
+    currentIndex += 1;
+    renderLightbox();
+  });
+
+  document.addEventListener("keydown", (e) => {
+    if (!lightbox.classList.contains("open")) return;
+    if (e.key === "Escape") closeLightbox();
+    if (e.key === "ArrowLeft") {
+      currentIndex -= 1;
+      renderLightbox();
+    }
+    if (e.key === "ArrowRight") {
+      currentIndex += 1;
+      renderLightbox();
+    }
+  });
+
+  // Pre-select collection from Investment cards
+  const packageSelect = document.getElementById("packageSelect");
+  document.querySelectorAll(".select-package").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      if (packageSelect && btn.dataset.package) {
+        packageSelect.value = btn.dataset.package;
+      }
+    });
+  });
+
+  // Inquiry Form Handling
+  const inquireForm = document.getElementById("inquireForm");
+  const formFeedback = document.getElementById("formFeedback");
+
+  if (inquireForm) {
+    inquireForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const names = document.getElementById("coupleNames").value.trim();
+      const email = document.getElementById("email").value.trim();
+      const message = document.getElementById("message").value.trim();
+
+      if (!names || !email || !message) {
+        formFeedback.textContent = "Please complete all required fields before sending.";
+        formFeedback.className = "form-feedback error";
+        return;
+      }
+
+      formFeedback.textContent = `Thank you, ${names}! Your inquiry for Samadhi Akash Photography (Photo Bakery) has been received.`;
+      formFeedback.className = "form-feedback success";
+      inquireForm.reset();
+    });
+  }
+
+  // About Section 2-Second Background Slideshow (All Gallery Images, Pause on Hover)
+  const aboutSection = document.getElementById("about");
+  const aboutBgA = document.getElementById("aboutBgA");
+  const aboutBgB = document.getElementById("aboutBgB");
+  const allGallerySrcs = Array.from(document.querySelectorAll("#galleryGrid .frame-card img")).map(
+    (img) => img.getAttribute("src")
+  );
+
+  if (aboutSection && aboutBgA && aboutBgB && allGallerySrcs.length > 1) {
+    let aboutIdx = 0;
+    let showingA = true;
+    let aboutTimer = null;
+
+    const advanceAboutBg = () => {
+      aboutIdx = (aboutIdx + 1) % allGallerySrcs.length;
+      const nextSrc = allGallerySrcs[aboutIdx];
+
+      if (showingA) {
+        aboutBgB.src = nextSrc;
+        aboutBgB.classList.add("is-active");
+        aboutBgA.classList.remove("is-active");
+      } else {
+        aboutBgA.src = nextSrc;
+        aboutBgA.classList.add("is-active");
+        aboutBgB.classList.remove("is-active");
+      }
+      showingA = !showingA;
+    };
+
+    const startAboutBg = () => {
+      if (aboutTimer) clearInterval(aboutTimer);
+      aboutTimer = window.setInterval(advanceAboutBg, 2000);
+    };
+
+    const stopAboutBg = () => {
+      if (aboutTimer) {
+        clearInterval(aboutTimer);
+        aboutTimer = null;
+      }
+    };
+
+    aboutSection.addEventListener("mouseenter", stopAboutBg);
+    aboutSection.addEventListener("mouseleave", startAboutBg);
+    startAboutBg();
+  }
+
+  // Scroll Reveal Animations
+  const revealEls = document.querySelectorAll(".reveal");
+  if ("IntersectionObserver" in window) {
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add("visible");
+            observer.unobserve(entry.target);
+          }
+        });
+      },
+      { threshold: 0.12 }
+    );
+    revealEls.forEach((el) => observer.observe(el));
+  } else {
+    revealEls.forEach((el) => el.classList.add("visible"));
+  }
+});
