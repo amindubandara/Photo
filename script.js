@@ -1,4 +1,4 @@
-document.addEventListener("DOMContentLoaded", () => {
+te ddocument.addEventListener("DOMContentLoaded", () => {
   const header = document.getElementById("siteHeader");
   const menuToggle = document.getElementById("menuToggle");
   const drawerNav = document.getElementById("drawerNav");
@@ -324,7 +324,7 @@ document.addEventListener("DOMContentLoaded", () => {
       c.classList.remove("has-sound");
     });
 
-    filmModalTitle.textContent = title || "Wedding Film";
+    filmModalTitle.textContent = title || "Wedding Reel";
     filmModalVideo.poster = poster || "";
     filmModalVideo.src = src;
     filmModalVideo.muted = false;
@@ -376,7 +376,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const src = card.dataset.videoSrc;
     const poster = card.dataset.poster;
     const titleEl = card.querySelector("h3");
-    const title = titleEl ? titleEl.textContent : "Wedding Film";
+    const title = titleEl ? titleEl.textContent : "Wedding Reel";
 
     if (video) {
       // Ensure silent auto-play kicks off cleanly
