@@ -1575,6 +1575,18 @@ html[data-theme="dark"] .theme-toggle .icon-sun {
   background: #14100f;
 }
 
+.film-modal-popout-mask {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 68px;
+  height: 68px;
+  z-index: 5;
+  background: linear-gradient(135deg, rgba(20, 16, 15, 0) 0%, rgba(20, 16, 15, 0.96) 28%, #14100f 100%);
+  pointer-events: auto;
+  cursor: default;
+}
+
 .film-meta {
   display: flex;
   align-items: center;

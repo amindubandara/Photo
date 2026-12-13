@@ -340,6 +340,7 @@ document.addEventListener("DOMContentLoaded", () => {
   const filmModalTitle = document.getElementById("filmModalTitle");
   const filmModalVideo = document.getElementById("filmModalVideo");
   const filmModalIframe = document.getElementById("filmModalIframe");
+  const filmModalPopoutMask = document.getElementById("filmModalPopoutMask");
 
   const openFilmModal = (opts) => {
     if (!filmModal) return;
@@ -359,6 +360,7 @@ document.addEventListener("DOMContentLoaded", () => {
         filmModalIframe.src = "";
         filmModalIframe.style.display = "none";
       }
+      if (filmModalPopoutMask) filmModalPopoutMask.style.display = "none";
       filmModalVideo.style.display = "block";
       filmModalVideo.poster = opts.poster || "";
       filmModalVideo.src = opts.src;
@@ -381,6 +383,7 @@ document.addEventListener("DOMContentLoaded", () => {
       }
       filmModalIframe.style.display = "block";
       filmModalIframe.src = `https://drive.google.com/file/d/${opts.driveId}/preview?autoplay=1`;
+      if (filmModalPopoutMask) filmModalPopoutMask.style.display = "block";
     }
 
     filmModal.classList.add("open");
@@ -399,6 +402,7 @@ document.addEventListener("DOMContentLoaded", () => {
       filmModalIframe.src = "";
       filmModalIframe.style.display = "none";
     }
+    if (filmModalPopoutMask) filmModalPopoutMask.style.display = "none";
     filmModal.classList.remove("open");
     filmModal.setAttribute("aria-hidden", "true");
     document.body.style.overflow = "";
