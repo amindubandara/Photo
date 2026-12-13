@@ -641,14 +641,19 @@ document.addEventListener("DOMContentLoaded", () => {
     window.addEventListener("resize", resize, { passive: true });
 
     for (let i = 0; i < flakeCount; i++) {
+      const isIcon = i % 4 === 0;
       flakes.push({
         x: Math.random() * width,
         y: Math.random() * height,
         r: Math.random() * 2.8 + 1.1,
-        speedY: Math.random() * 0.9 + 0.45,
+        size: Math.random() * 10 + 12,
+        isIcon,
+        angle: Math.random() * Math.PI * 2,
+        spin: (Math.random() - 0.5) * 0.015,
+        speedY: isIcon ? Math.random() * 0.75 + 0.4 : Math.random() * 0.9 + 0.45,
         drift: Math.random() * 0.6 - 0.3,
         phase: Math.random() * Math.PI * 2,
-        opacity: Math.random() * 0.55 + 0.35,
+        opacity: isIcon ? Math.random() * 0.35 + 0.55 : Math.random() * 0.55 + 0.35,
       });
     }
 
@@ -659,23 +664,36 @@ document.addEventListener("DOMContentLoaded", () => {
       for (let i = 0; i < flakes.length; i++) {
         const f = flakes[i];
         f.phase += 0.01;
+        f.angle += f.spin;
         f.y += f.speedY;
         f.x += f.drift + Math.sin(f.phase) * 0.35;
 
-        if (f.y > height + 6) {
-          f.y = -6;
+        if (f.y > height + 24) {
+          f.y = -24;
           f.x = Math.random() * width;
         }
-        if (f.x > width + 6) f.x = -6;
-        if (f.x < -6) f.x = width + 6;
+        if (f.x > width + 24) f.x = -24;
+        if (f.x < -24) f.x = width + 24;
 
-        ctx.beginPath();
-        ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
-        // Subtle frosted tint in Light Mode, glowing white in Dark Mode
-        ctx.fillStyle = isDark
-          ? `rgba(255, 252, 248, ${f.opacity})`
-          : `rgba(182, 166, 152, ${f.opacity * 0.8})`;
-        ctx.fill();
+        if (f.isIcon) {
+          ctx.save();
+          ctx.translate(f.x, f.y);
+          ctx.rotate(f.angle);
+          ctx.globalAlpha = f.opacity;
+          ctx.font = `${f.size}px "Segoe UI Emoji", "Apple Color Emoji", "Noto Color Emoji", sans-serif`;
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          ctx.fillText("❄️", 0, 0);
+          ctx.restore();
+        } else {
+          ctx.beginPath();
+          ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+          // Subtle frosted tint in Light Mode, glowing white in Dark Mode
+          ctx.fillStyle = isDark
+            ? `rgba(255, 252, 248, ${f.opacity})`
+            : `rgba(182, 166, 152, ${f.opacity * 0.8})`;
+          ctx.fill();
+        }
       }
 
       window.requestAnimationFrame(drawSnow);
