@@ -302,8 +302,8 @@ document.addEventListener("DOMContentLoaded", () => {
     startAboutBg();
   }
 
-  // Wedding Films: Keep real thumbnail until loaded (no black spinner),
-  // muted autoplay on scroll/hover, and click to open WITH sound in modal.
+  // Wedding Films: Crisp real thumbnails on cards (zero black screen/spinner),
+  // click or press Enter/Space to open full-screen player WITH sound.
   const filmCards = Array.from(document.querySelectorAll(".film-card"));
   const filmModal = document.getElementById("filmModal");
   const filmModalBackdrop = document.getElementById("filmModalBackdrop");
@@ -336,28 +336,20 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   });
 
-  const loadFilmMuted = (card) => {
-    const driveId = card.dataset.driveId;
-    const iframe = card.querySelector(".film-iframe");
-    if (!driveId || !iframe || iframe.dataset.loaded === "1") return;
-
-    iframe.dataset.loaded = "1";
-    iframe.addEventListener("load", () => {
-      window.setTimeout(() => card.classList.add("is-loaded"), 180);
-    });
-    iframe.src = `https://drive.google.com/file/d/${driveId}/preview?autoplay=1&muted=1`;
-  };
-
   filmCards.forEach((card) => {
     const driveId = card.dataset.driveId;
     const titleEl = card.querySelector("h3");
     const title = titleEl ? titleEl.textContent : "Wedding Film";
 
-    card.addEventListener("mouseenter", () => loadFilmMuted(card));
-
     const stage = card.querySelector(".film-stage");
     if (stage) {
       stage.addEventListener("click", () => openFilmModal(driveId, title));
+      stage.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          openFilmModal(driveId, title);
+        }
+      });
     }
 
     const openBtn = card.querySelector(".film-link");
@@ -368,21 +360,6 @@ document.addEventListener("DOMContentLoaded", () => {
       });
     }
   });
-
-  if ("IntersectionObserver" in window && filmCards.length) {
-    const filmObserver = new IntersectionObserver(
-      (entries, obs) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            loadFilmMuted(entry.target);
-            obs.unobserve(entry.target);
-          }
-        });
-      },
-      { threshold: 0.2 }
-    );
-    filmCards.forEach((card) => filmObserver.observe(card));
-  }
 
   // Scroll Reveal Animations
   const revealEls = document.querySelectorAll(".reveal");
