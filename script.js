@@ -302,30 +302,64 @@ document.addEventListener("DOMContentLoaded", () => {
     startAboutBg();
   }
 
-  // Wedding Films: Crisp real thumbnails on cards (zero black screen/spinner),
-  // click or press Enter/Space to open full-screen player WITH sound.
+  // Wedding Films: Native HTML5 video streaming from Google Drive
+  // - Muted auto-play on scroll/load (zero black screen, poster shown until frame ready)
+  // - Mouse hover attempts to unmute & play with sound
+  // - Click opens full-screen modal with sound & full controls
   const filmCards = Array.from(document.querySelectorAll(".film-card"));
   const filmModal = document.getElementById("filmModal");
   const filmModalBackdrop = document.getElementById("filmModalBackdrop");
   const filmModalClose = document.getElementById("filmModalClose");
   const filmModalTitle = document.getElementById("filmModalTitle");
-  const filmModalIframe = document.getElementById("filmModalIframe");
+  const filmModalVideo = document.getElementById("filmModalVideo");
 
-  const openFilmModal = (driveId, title) => {
-    if (!filmModal || !filmModalIframe) return;
+  const openFilmModal = (src, poster, title, startTime) => {
+    if (!filmModal || !filmModalVideo || !src) return;
+    filmCards.forEach((c) => {
+      const v = c.querySelector(".film-video");
+      if (v) {
+        v.muted = true;
+        v.pause();
+      }
+      c.classList.remove("has-sound");
+    });
+
     filmModalTitle.textContent = title || "Wedding Film";
-    filmModalIframe.src = `https://drive.google.com/file/d/${driveId}/preview?autoplay=1`;
+    filmModalVideo.poster = poster || "";
+    filmModalVideo.src = src;
+    filmModalVideo.muted = false;
+    if (startTime && Number.isFinite(startTime)) {
+      filmModalVideo.addEventListener(
+        "loadedmetadata",
+        () => {
+          filmModalVideo.currentTime = startTime;
+        },
+        { once: true }
+      );
+    }
+    filmModalVideo.play().catch(() => {});
     filmModal.classList.add("open");
     filmModal.setAttribute("aria-hidden", "false");
     document.body.style.overflow = "hidden";
   };
 
   const closeFilmModal = () => {
-    if (!filmModal || !filmModalIframe) return;
+    if (!filmModal || !filmModalVideo) return;
+    filmModalVideo.pause();
+    filmModalVideo.removeAttribute("src");
+    filmModalVideo.load();
     filmModal.classList.remove("open");
     filmModal.setAttribute("aria-hidden", "true");
-    filmModalIframe.src = "";
     document.body.style.overflow = "";
+
+    // Resume muted auto-play on cards in view
+    filmCards.forEach((c) => {
+      const v = c.querySelector(".film-video");
+      if (v) {
+        v.muted = true;
+        v.play().catch(() => {});
+      }
+    });
   };
 
   if (filmModalClose) filmModalClose.addEventListener("click", closeFilmModal);
@@ -337,17 +371,51 @@ document.addEventListener("DOMContentLoaded", () => {
   });
 
   filmCards.forEach((card) => {
-    const driveId = card.dataset.driveId;
+    const video = card.querySelector(".film-video");
+    const badge = card.querySelector(".film-badge");
+    const src = card.dataset.videoSrc;
+    const poster = card.dataset.poster;
     const titleEl = card.querySelector("h3");
     const title = titleEl ? titleEl.textContent : "Wedding Film";
 
+    if (video) {
+      // Ensure silent auto-play kicks off cleanly
+      video.muted = true;
+      video.play().catch(() => {});
+
+      card.addEventListener("mouseenter", () => {
+        video.muted = false;
+        video
+          .play()
+          .then(() => {
+            card.classList.add("has-sound");
+            if (badge) badge.textContent = "Sound on";
+          })
+          .catch(() => {
+            // Browser blocked unmuted playback before first click; keep playing muted
+            video.muted = true;
+            video.play().catch(() => {});
+            card.classList.remove("has-sound");
+            if (badge) badge.textContent = "Click for sound";
+          });
+      });
+
+      card.addEventListener("mouseleave", () => {
+        video.muted = true;
+        card.classList.remove("has-sound");
+        if (badge) badge.textContent = "Hover for sound";
+      });
+    }
+
     const stage = card.querySelector(".film-stage");
     if (stage) {
-      stage.addEventListener("click", () => openFilmModal(driveId, title));
+      stage.addEventListener("click", () => {
+        openFilmModal(src, poster, title, video ? video.currentTime : 0);
+      });
       stage.addEventListener("keydown", (e) => {
         if (e.key === "Enter" || e.key === " ") {
           e.preventDefault();
-          openFilmModal(driveId, title);
+          openFilmModal(src, poster, title, video ? video.currentTime : 0);
         }
       });
     }
@@ -356,10 +424,30 @@ document.addEventListener("DOMContentLoaded", () => {
     if (openBtn) {
       openBtn.addEventListener("click", (e) => {
         e.preventDefault();
-        openFilmModal(driveId, title);
+        openFilmModal(src, poster, title, video ? video.currentTime : 0);
       });
     }
   });
+
+  if ("IntersectionObserver" in window && filmCards.length) {
+    const filmObserver = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          const video = entry.target.querySelector(".film-video");
+          if (!video) return;
+          if (entry.isIntersecting) {
+            video.play().catch(() => {});
+          } else {
+            video.muted = true;
+            video.pause();
+            entry.target.classList.remove("has-sound");
+          }
+        });
+      },
+      { threshold: 0.15 }
+    );
+    filmCards.forEach((card) => filmObserver.observe(card));
+  }
 
   // Scroll Reveal Animations
   const revealEls = document.querySelectorAll(".reveal");

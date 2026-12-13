@@ -192,24 +192,23 @@
       </div>
     </section>
 
-    <!-- Wedding Films Section (Real Video Thumbnails + Click to Watch With Sound) -->
+    <!-- Wedding Films Section (Native HTML5 Streaming: Muted Auto-Play + Hover Sound + Click Fullscreen) -->
     <section class="section films-section" id="films">
       <div class="container">
         <div class="section-intro reveal">
           <p class="eyebrow">WEDDING CINEMA</p>
           <h2 class="serif-title">FEATURED <em>FILMS</em></h2>
           <p class="section-copy">
-            Click any wedding film below to watch full-screen with sound.
+            Films auto-play silently as you scroll &mdash; hover for sound or click to watch full-screen.
           </p>
         </div>
 
         <div class="films-grid">
-          <article class="film-card reveal" data-drive-id="1mSYPje0scsjUMpRy4_ZghTQ8MZt8Q2SA">
-            <div class="film-stage" role="button" tabindex="0" aria-label="Play Wedding Film 01 with sound">
-              <img class="film-poster" src="assets/images/film-thumb-1.jpg" alt="Wedding Film 01 preview frame" loading="lazy" />
+          <article class="film-card reveal" data-video-src="https://drive.usercontent.google.com/download?id=1mSYPje0scsjUMpRy4_ZghTQ8MZt8Q2SA&amp;export=download&amp;confirm=t" data-poster="assets/images/film-thumb-1.jpg">
+            <div class="film-stage" role="button" tabindex="0" aria-label="Play Wedding Film 01 full-screen with sound">
+              <video class="film-video" poster="assets/images/film-thumb-1.jpg" muted autoplay loop playsinline preload="metadata" src="https://drive.usercontent.google.com/download?id=1mSYPje0scsjUMpRy4_ZghTQ8MZt8Q2SA&amp;export=download&amp;confirm=t"></video>
               <div class="film-overlay">
-                <span class="film-play-badge" aria-hidden="true">&#9654;</span>
-                <span class="film-hint">Click to watch with sound</span>
+                <span class="film-badge" aria-hidden="true">Hover for sound</span>
               </div>
             </div>
             <div class="film-meta">
@@ -221,12 +220,11 @@
             </div>
           </article>
 
-          <article class="film-card reveal" data-drive-id="10ONO_Z1WqROSLlwW95Azz9is0gmRXTZs">
-            <div class="film-stage" role="button" tabindex="0" aria-label="Play Wedding Film 02 with sound">
-              <img class="film-poster" src="assets/images/film-thumb-2.jpg" alt="Wedding Film 02 aerial heritage villa preview frame" loading="lazy" />
+          <article class="film-card reveal" data-video-src="https://drive.usercontent.google.com/download?id=10ONO_Z1WqROSLlwW95Azz9is0gmRXTZs&amp;export=download&amp;confirm=t" data-poster="assets/images/film-thumb-2.jpg">
+            <div class="film-stage" role="button" tabindex="0" aria-label="Play Wedding Film 02 full-screen with sound">
+              <video class="film-video" poster="assets/images/film-thumb-2.jpg" muted autoplay loop playsinline preload="metadata" src="https://drive.usercontent.google.com/download?id=10ONO_Z1WqROSLlwW95Azz9is0gmRXTZs&amp;export=download&amp;confirm=t"></video>
               <div class="film-overlay">
-                <span class="film-play-badge" aria-hidden="true">&#9654;</span>
-                <span class="film-hint">Click to watch with sound</span>
+                <span class="film-badge" aria-hidden="true">Hover for sound</span>
               </div>
             </div>
             <div class="film-meta">
@@ -238,12 +236,11 @@
             </div>
           </article>
 
-          <article class="film-card reveal" data-drive-id="1Ik_nDZwa2_AR2QScMWBkJxt0CkRYl_0L">
-            <div class="film-stage" role="button" tabindex="0" aria-label="Play Wedding Film 03 with sound">
-              <img class="film-poster" src="assets/images/film-thumb-3.jpg" alt="Wedding Film 03 Kandyan couple preview frame" loading="lazy" />
+          <article class="film-card reveal" data-video-src="https://drive.usercontent.google.com/download?id=1Ik_nDZwa2_AR2QScMWBkJxt0CkRYl_0L&amp;export=download&amp;confirm=t" data-poster="assets/images/film-thumb-3.jpg">
+            <div class="film-stage" role="button" tabindex="0" aria-label="Play Wedding Film 03 full-screen with sound">
+              <video class="film-video" poster="assets/images/film-thumb-3.jpg" muted autoplay loop playsinline preload="metadata" src="https://drive.usercontent.google.com/download?id=1Ik_nDZwa2_AR2QScMWBkJxt0CkRYl_0L&amp;export=download&amp;confirm=t"></video>
               <div class="film-overlay">
-                <span class="film-play-badge" aria-hidden="true">&#9654;</span>
-                <span class="film-hint">Click to watch with sound</span>
+                <span class="film-badge" aria-hidden="true">Hover for sound</span>
               </div>
             </div>
             <div class="film-meta">
@@ -712,7 +709,7 @@
         <button class="film-modal-close" id="filmModalClose" aria-label="Close video player">&times;</button>
       </div>
       <div class="film-modal-frame">
-        <iframe id="filmModalIframe" title="Wedding Film Player" allow="autoplay; encrypted-media; fullscreen" allowfullscreen></iframe>
+        <video id="filmModalVideo" controls autoplay playsinline></video>
       </div>
     </div>
   </div>
