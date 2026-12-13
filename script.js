@@ -302,6 +302,40 @@ document.addEventListener("DOMContentLoaded", () => {
     startAboutBg();
   }
 
+  // Wedding Films Hover-to-Show & Play (Google Drive Preview)
+  const filmCards = document.querySelectorAll(".film-card");
+  filmCards.forEach((card) => {
+    const driveId = card.dataset.driveId;
+    const iframe = card.querySelector(".film-iframe");
+    if (!driveId || !iframe) return;
+
+    const previewUrl = `https://drive.google.com/file/d/${driveId}/preview?autoplay=1`;
+
+    const showVideo = () => {
+      if (iframe.getAttribute("src") !== previewUrl) {
+        iframe.setAttribute("src", previewUrl);
+      }
+      card.classList.add("is-playing");
+    };
+
+    const hideVideo = () => {
+      card.classList.remove("is-playing");
+      iframe.setAttribute("src", "");
+    };
+
+    card.addEventListener("mouseenter", showVideo);
+    card.addEventListener("mouseleave", hideVideo);
+
+    // Tap/click support for mobile devices
+    const stage = card.querySelector(".film-stage");
+    if (stage) {
+      stage.addEventListener("click", () => {
+        if (card.classList.contains("is-playing")) hideVideo();
+        else showVideo();
+      });
+    }
+  });
+
   // Scroll Reveal Animations
   const revealEls = document.querySelectorAll(".reveal");
   if ("IntersectionObserver" in window) {
