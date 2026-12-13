@@ -223,9 +223,9 @@
         </div>
 
         <div class="films-grid">
-          <article class="film-card reveal" data-video-src="https://drive.usercontent.google.com/download?id=1mSYPje0scsjUMpRy4_ZghTQ8MZt8Q2SA&amp;export=download&amp;confirm=t" data-poster="assets/images/film-thumb-1.jpg">
+          <article class="film-card reveal" data-video-src="assets/videos/reel-01.mp4" data-poster="assets/images/film-thumb-1.jpg">
             <div class="film-stage" role="button" tabindex="0" aria-label="Play Wedding Reel 01 full-screen with sound">
-              <video class="film-video" poster="assets/images/film-thumb-1.jpg" muted autoplay loop playsinline preload="metadata" src="https://drive.usercontent.google.com/download?id=1mSYPje0scsjUMpRy4_ZghTQ8MZt8Q2SA&amp;export=download&amp;confirm=t"></video>
+              <video class="film-video" poster="assets/images/film-thumb-1.jpg" muted autoplay loop playsinline preload="auto" src="assets/videos/reel-01.mp4"></video>
               <div class="film-overlay">
                 <span class="film-badge" aria-hidden="true">Hover for sound</span>
               </div>
@@ -239,11 +239,11 @@
             </div>
           </article>
 
-          <article class="film-card reveal" data-video-src="https://drive.usercontent.google.com/download?id=10ONO_Z1WqROSLlwW95Azz9is0gmRXTZs&amp;export=download&amp;confirm=t" data-poster="assets/images/film-thumb-2.jpg">
+          <article class="film-card reveal" data-drive-id="10ONO_Z1WqROSLlwW95Azz9is0gmRXTZs" data-poster="assets/images/film-thumb-2.jpg">
             <div class="film-stage" role="button" tabindex="0" aria-label="Play Wedding Reel 02 full-screen with sound">
-              <video class="film-video" poster="assets/images/film-thumb-2.jpg" muted autoplay loop playsinline preload="metadata" src="https://drive.usercontent.google.com/download?id=10ONO_Z1WqROSLlwW95Azz9is0gmRXTZs&amp;export=download&amp;confirm=t"></video>
+              <img class="film-video" src="assets/images/film-thumb-2.jpg" alt="Wedding Reel 02 aerial heritage villa preview frame" loading="lazy" />
               <div class="film-overlay">
-                <span class="film-badge" aria-hidden="true">Hover for sound</span>
+                <span class="film-badge" aria-hidden="true">Click to watch</span>
               </div>
             </div>
             <div class="film-meta">
@@ -255,9 +255,9 @@
             </div>
           </article>
 
-          <article class="film-card reveal" data-video-src="https://drive.usercontent.google.com/download?id=1Ik_nDZwa2_AR2QScMWBkJxt0CkRYl_0L&amp;export=download&amp;confirm=t" data-poster="assets/images/film-thumb-3.jpg">
+          <article class="film-card reveal" data-video-src="assets/videos/reel-03.mp4" data-poster="assets/images/film-thumb-3.jpg">
             <div class="film-stage" role="button" tabindex="0" aria-label="Play Wedding Reel 03 full-screen with sound">
-              <video class="film-video" poster="assets/images/film-thumb-3.jpg" muted autoplay loop playsinline preload="metadata" src="https://drive.usercontent.google.com/download?id=1Ik_nDZwa2_AR2QScMWBkJxt0CkRYl_0L&amp;export=download&amp;confirm=t"></video>
+              <video class="film-video" poster="assets/images/film-thumb-3.jpg" muted autoplay loop playsinline preload="auto" src="assets/videos/reel-03.mp4"></video>
               <div class="film-overlay">
                 <span class="film-badge" aria-hidden="true">Hover for sound</span>
               </div>
@@ -729,6 +729,7 @@
       </div>
       <div class="film-modal-frame">
         <video id="filmModalVideo" controls autoplay playsinline></video>
+        <iframe id="filmModalIframe" title="Wedding Reel Player" allow="autoplay; encrypted-media; fullscreen" allowfullscreen style="display:none;"></iframe>
       </div>
     </div>
   </div>
