@@ -281,7 +281,7 @@
           <p class="eyebrow">CURATED PORTFOLIOS</p>
           <h2 class="condensed-title">COLLECTIONS</h2>
           <p class="section-copy">
-            Explore our separated wedding &amp; couple collections. Hover to expand any frame or click to open full-screen in the lightbox.
+            Auto-playing every second across all photos &mdash; hover to pause or click the center frame to open full-screen.
           </p>
         </div>
 
@@ -292,7 +292,23 @@
           <button class="filter-btn" data-filter="portraits" role="tab" aria-selected="false">Couple Portraits</button>
         </div>
 
-        <div class="frame-grid" id="galleryGrid">
+        <!-- 3D Stacked Coverflow Showcase -->
+        <div class="coverflow-wrap reveal" id="coverflowWrap">
+          <div class="coverflow-stage" id="coverflowStage" aria-label="Collections photo carousel"></div>
+          <div class="coverflow-bar">
+            <div class="coverflow-info">
+              <h3 id="coverflowTitle">GOLDEN HOUR I</h3>
+              <p id="coverflowMeta">GOLDEN HOUR &bull; 1 / 16</p>
+            </div>
+            <div class="coverflow-controls">
+              <button class="slide-btn" id="coverflowPrev" type="button" aria-label="Previous photo">&#8592;</button>
+              <button class="slide-btn slide-btn--play" id="coverflowToggle" type="button" aria-label="Pause slideshow">Pause</button>
+              <button class="slide-btn" id="coverflowNext" type="button" aria-label="Next photo">&#8594;</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="frame-grid frame-grid--source" id="galleryGrid" aria-hidden="true">
           <!-- Golden Hour Collection -->
           <article class="frame-card reveal" data-category="golden-hour" data-title="Golden Hour Story I" data-location="Pinnawala, Rambukkana" data-medium="Samadhi Akash Photography">
             <button class="frame-trigger" aria-label="Open Golden Hour Story I in lightbox">

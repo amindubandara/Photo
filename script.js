@@ -167,8 +167,191 @@ document.addEventListener("DOMContentLoaded", () => {
         const matches = filter === "all" || card.dataset.category === filter;
         card.classList.toggle("is-hidden", !matches);
       });
+
+      if (typeof rebuildCoverflow === "function") {
+        rebuildCoverflow();
+      }
     });
   });
+
+  // 3D Stacked Coverflow Carousel for Collections (1s auto-play, pause on hover)
+  const coverflowStage = document.getElementById("coverflowStage");
+  const coverflowWrap = document.getElementById("coverflowWrap");
+  const coverflowTitle = document.getElementById("coverflowTitle");
+  const coverflowMeta = document.getElementById("coverflowMeta");
+  const coverflowPrev = document.getElementById("coverflowPrev");
+  const coverflowNext = document.getElementById("coverflowNext");
+  const coverflowToggle = document.getElementById("coverflowToggle");
+
+  let coverflowNodes = [];
+  let coverflowItems = [];
+  let cfIndex = 0;
+  let cfPlaying = true;
+  let cfHoverPaused = false;
+  let cfTimer = null;
+
+  const getCoverflowOffset = (index, active, total) => {
+    let diff = index - active;
+    if (diff > total / 2) diff -= total;
+    if (diff < -total / 2) diff += total;
+    return diff;
+  };
+
+  const layoutCoverflow = () => {
+    const total = coverflowNodes.length;
+    if (!total) return;
+
+    const isMobile = window.innerWidth < 640;
+    const step1 = isMobile ? 46 : 58;
+    const step2 = isMobile ? 76 : 98;
+    const step3 = isMobile ? 96 : 128;
+
+    coverflowNodes.forEach((btn, idx) => {
+      const diff = getCoverflowOffset(idx, cfIndex, total);
+      const absDiff = Math.abs(diff);
+
+      btn.classList.toggle("is-active", diff === 0);
+
+      if (diff === 0) {
+        btn.style.transform = "translate(-50%, -50%) translateX(0%) scale(1)";
+        btn.style.zIndex = "10";
+        btn.style.opacity = "1";
+        btn.style.filter = "brightness(1)";
+        btn.style.pointerEvents = "auto";
+      } else if (absDiff === 1) {
+        const dir = diff > 0 ? 1 : -1;
+        btn.style.transform = `translate(-50%, -50%) translateX(${dir * step1}%) scale(0.86)`;
+        btn.style.zIndex = "8";
+        btn.style.opacity = "0.94";
+        btn.style.filter = "brightness(0.8)";
+        btn.style.pointerEvents = "auto";
+      } else if (absDiff === 2) {
+        const dir = diff > 0 ? 1 : -1;
+        btn.style.transform = `translate(-50%, -50%) translateX(${dir * step2}%) scale(0.73)`;
+        btn.style.zIndex = "6";
+        btn.style.opacity = "0.8";
+        btn.style.filter = "brightness(0.62)";
+        btn.style.pointerEvents = "auto";
+      } else if (absDiff === 3) {
+        const dir = diff > 0 ? 1 : -1;
+        btn.style.transform = `translate(-50%, -50%) translateX(${dir * step3}%) scale(0.6)`;
+        btn.style.zIndex = "4";
+        btn.style.opacity = "0.58";
+        btn.style.filter = "brightness(0.46)";
+        btn.style.pointerEvents = "auto";
+      } else {
+        const dir = diff > 0 ? 1 : -1;
+        btn.style.transform = `translate(-50%, -50%) translateX(${dir * 140}%) scale(0.48)`;
+        btn.style.zIndex = "1";
+        btn.style.opacity = "0";
+        btn.style.filter = "brightness(0.35)";
+        btn.style.pointerEvents = "none";
+      }
+    });
+
+    const activeCard = coverflowItems[cfIndex];
+    if (activeCard && coverflowTitle && coverflowMeta) {
+      coverflowTitle.textContent = (activeCard.dataset.title || "").toUpperCase();
+      const cat = (activeCard.dataset.category || "").replace("-", " ").toUpperCase();
+      coverflowMeta.textContent = `${cat} • ${cfIndex + 1} / ${total}`;
+    }
+  };
+
+  const stopCfTimer = () => {
+    if (cfTimer) {
+      clearInterval(cfTimer);
+      cfTimer = null;
+    }
+  };
+
+  const startCfTimer = () => {
+    stopCfTimer();
+    if (!cfPlaying || cfHoverPaused || coverflowNodes.length <= 1) return;
+    cfTimer = window.setInterval(() => {
+      cfIndex = (cfIndex + 1) % coverflowNodes.length;
+      layoutCoverflow();
+    }, 1000);
+  };
+
+  const rebuildCoverflow = () => {
+    if (!coverflowStage) return;
+    coverflowItems = getVisibleCards();
+    coverflowStage.innerHTML = "";
+    coverflowNodes = [];
+    cfIndex = 0;
+
+    coverflowItems.forEach((sourceCard, idx) => {
+      const img = sourceCard.querySelector("img");
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "coverflow-card";
+      btn.setAttribute("aria-label", `View ${sourceCard.dataset.title || "photo"}`);
+
+      const imgEl = document.createElement("img");
+      imgEl.src = img.getAttribute("src");
+      imgEl.alt = img.alt || "";
+      btn.appendChild(imgEl);
+
+      btn.addEventListener("click", () => {
+        if (idx === cfIndex) {
+          const trigger = sourceCard.querySelector(".frame-trigger");
+          openLightbox(sourceCard, trigger || btn);
+        } else {
+          cfIndex = idx;
+          layoutCoverflow();
+          startCfTimer();
+        }
+      });
+
+      coverflowStage.appendChild(btn);
+      coverflowNodes.push(btn);
+    });
+
+    layoutCoverflow();
+    startCfTimer();
+  };
+
+  if (coverflowPrev) {
+    coverflowPrev.addEventListener("click", () => {
+      if (!coverflowNodes.length) return;
+      cfIndex = (cfIndex - 1 + coverflowNodes.length) % coverflowNodes.length;
+      layoutCoverflow();
+      startCfTimer();
+    });
+  }
+
+  if (coverflowNext) {
+    coverflowNext.addEventListener("click", () => {
+      if (!coverflowNodes.length) return;
+      cfIndex = (cfIndex + 1) % coverflowNodes.length;
+      layoutCoverflow();
+      startCfTimer();
+    });
+  }
+
+  if (coverflowToggle) {
+    coverflowToggle.addEventListener("click", () => {
+      cfPlaying = !cfPlaying;
+      coverflowToggle.textContent = cfPlaying ? "Pause" : "Play";
+      coverflowToggle.setAttribute("aria-label", cfPlaying ? "Pause slideshow" : "Play slideshow");
+      if (cfPlaying) startCfTimer();
+      else stopCfTimer();
+    });
+  }
+
+  if (coverflowWrap) {
+    coverflowWrap.addEventListener("mouseenter", () => {
+      cfHoverPaused = true;
+      stopCfTimer();
+    });
+    coverflowWrap.addEventListener("mouseleave", () => {
+      cfHoverPaused = false;
+      startCfTimer();
+    });
+  }
+
+  window.addEventListener("resize", layoutCoverflow, { passive: true });
+  rebuildCoverflow();
 
   // Lightbox Modal
   const lightbox = document.getElementById("lightbox");
