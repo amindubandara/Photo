@@ -1,0 +1,68 @@
+name: Sync Newest Hero Photos
+
+on:
+  push:
+    paths:
+      - "assets/images/**"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository with history
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Update hero-photos.json with 8 newest images
+        run: |
+          python3 - <<'PY'
+          import json, subprocess
+          from pathlib import Path
+
+          img_dir = Path("assets/images")
+          exclude = {"samadhi.jpg", "screenshot photo.png"}
+          exts = {".jpg", ".jpeg", ".png", ".webp"}
+
+          items = []
+          for p in img_dir.iterdir():
+              if not p.is_file():
+                  continue
+              name = p.name.lower()
+              if name in exclude or name.startswith("film-thumb-") or p.suffix.lower() not in exts:
+                  continue
+              rel = f"assets/images/{p.name}"
+              ts_out = subprocess.check_output(
+                  ["git", "log", "-1", "--format=%ct", "--", rel],
+                  text=True
+              ).strip()
+              ts = int(ts_out) if ts_out.isdigit() else int(p.stat().st_mtime)
+              items.append((ts, rel))
+
+          items.sort(key=lambda x: x[0], reverse=True)
+          newest = [rel for _, rel in items[:8]]
+
+          out = Path("hero-photos.json")
+          old = json.loads(out.read_text(encoding="utf-8")) if out.exists() else []
+          if newest and newest != old:
+              out.write_text(json.dumps(newest, indent=2) + "\n", encoding="utf-8")
+              print(f"Updated hero-photos.json with {len(newest)} newest photos")
+          else:
+              print("No changes needed")
+          PY
+
+      - name: Commit and push if hero-photos.json changed
+        run: |
+          if [ -n "$(git status --porcelain hero-photos.json)" ]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "github-actions[bot]@users.noreply.github.com"
+            git add hero-photos.json
+            git commit -m "Auto-update hero accordion with newest photos"
+            git push
+          else
+            echo "Nothing to commit"
+          fi

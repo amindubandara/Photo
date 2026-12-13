@@ -780,6 +780,45 @@ document.addEventListener("DOMContentLoaded", () => {
     syncReels();
   }
 
+  // Auto-update curved hero accordion strip with the 8 newest photos
+  // (live via hero-photos.php on XAMPP, hero-photos.json via GitHub Action on GitHub Pages)
+  const accordionPanels = Array.from(document.querySelectorAll("#accordionStrip .strip-panel img"));
+  if (accordionPanels.length) {
+    const syncHeroPhotos = async () => {
+      let photos = null;
+      try {
+        const res = await fetch("hero-photos.php", { cache: "no-store" });
+        const ct = res.headers.get("content-type") || "";
+        if (res.ok && ct.includes("application/json")) {
+          const data = await res.json();
+          if (data && Array.isArray(data.photos) && data.photos.length) {
+            photos = data.photos;
+          }
+        }
+      } catch (_) {}
+
+      if (!photos) {
+        try {
+          const res = await fetch("hero-photos.json", { cache: "no-store" });
+          if (res.ok) {
+            const data = await res.json();
+            if (Array.isArray(data) && data.length) photos = data;
+          }
+        } catch (_) {}
+      }
+
+      if (photos) {
+        accordionPanels.forEach((img, idx) => {
+          if (photos[idx] && img.getAttribute("src") !== photos[idx]) {
+            img.setAttribute("src", photos[idx]);
+          }
+        });
+      }
+    };
+
+    syncHeroPhotos();
+  }
+
   // Scroll Reveal Animations
   const revealEls = document.querySelectorAll(".reveal");
   if ("IntersectionObserver" in window) {
