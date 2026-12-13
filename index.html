@@ -706,6 +706,20 @@
     </div>
   </div>
 
+  <!-- Full-Screen Film Modal (Plays WITH Sound on Click) -->
+  <div class="film-modal" id="filmModal" role="dialog" aria-modal="true" aria-labelledby="filmModalTitle" aria-hidden="true">
+    <div class="film-modal-backdrop" id="filmModalBackdrop"></div>
+    <div class="film-modal-dialog">
+      <div class="film-modal-header">
+        <h3 id="filmModalTitle">Wedding Film</h3>
+        <button class="film-modal-close" id="filmModalClose" aria-label="Close video player">&times;</button>
+      </div>
+      <div class="film-modal-frame">
+        <iframe id="filmModalIframe" title="Wedding Film Player" allow="autoplay; encrypted-media; fullscreen" allowfullscreen></iframe>
+      </div>
+    </div>
+  </div>
+
   <script src="script.js"></script>
 </body>
 </html>
