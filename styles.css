@@ -410,7 +410,7 @@ html[data-theme="dark"] .theme-toggle .icon-sun {
 
 .accordion-strip .strip-panel:hover,
 .accordion-strip .strip-panel:focus-visible {
-  flex: 3.1;
+  flex: 4.5;
   opacity: 1;
   outline: none;
 }
