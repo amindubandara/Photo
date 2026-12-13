@@ -1,4 +1,31 @@
 te ddocument.addEventListener("DOMContentLoaded", () => {
+  // Dark / Light Mode Toggle (Default: Light)
+  const themeToggle = document.getElementById("themeToggle");
+  const rootEl = document.documentElement;
+
+  const applyTheme = (theme) => {
+    const isDark = theme === "dark";
+    if (isDark) rootEl.setAttribute("data-theme", "dark");
+    else rootEl.removeAttribute("data-theme");
+
+    if (themeToggle) {
+      const label = isDark ? "Switch to light mode" : "Switch to dark mode";
+      themeToggle.setAttribute("aria-label", label);
+      themeToggle.setAttribute("title", label);
+    }
+  };
+
+  const savedTheme = localStorage.getItem("theme");
+  applyTheme(savedTheme === "dark" ? "dark" : "light");
+
+  if (themeToggle) {
+    themeToggle.addEventListener("click", () => {
+      const next = rootEl.getAttribute("data-theme") === "dark" ? "light" : "dark";
+      applyTheme(next);
+      localStorage.setItem("theme", next);
+    });
+  }
+
   const header = document.getElementById("siteHeader");
   const menuToggle = document.getElementById("menuToggle");
   const drawerNav = document.getElementById("drawerNav");
