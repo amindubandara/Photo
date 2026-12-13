@@ -1,4 +1,4 @@
-te ddocument.addEventListener("DOMContentLoaded", () => {
+document.addEventListener("DOMContentLoaded", () => {
   // Dark / Light Mode Toggle (Default: Light)
   const themeToggle = document.getElementById("themeToggle");
   const rootEl = document.documentElement;
