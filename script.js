@@ -840,6 +840,16 @@ document.addEventListener("DOMContentLoaded", () => {
       });
     }
 
+    // Pre-render snowflake emoji ONCE to an offscreen canvas sprite for 60fps performance
+    const snowSprite = document.createElement("canvas");
+    snowSprite.width = 48;
+    snowSprite.height = 48;
+    const sCtx = snowSprite.getContext("2d");
+    sCtx.font = '34px "Segoe UI Emoji", "Apple Color Emoji", "Noto Color Emoji", sans-serif';
+    sCtx.textAlign = "center";
+    sCtx.textBaseline = "middle";
+    sCtx.fillText("❄️", 24, 25);
+
     const drawSnow = () => {
       ctx.clearRect(0, 0, width, height);
       const isDark = document.documentElement.getAttribute("data-theme") === "dark";
@@ -863,15 +873,11 @@ document.addEventListener("DOMContentLoaded", () => {
           ctx.translate(f.x, f.y);
           ctx.rotate(f.angle);
           ctx.globalAlpha = f.opacity;
-          ctx.font = `${f.size}px "Segoe UI Emoji", "Apple Color Emoji", "Noto Color Emoji", sans-serif`;
-          ctx.textAlign = "center";
-          ctx.textBaseline = "middle";
-          ctx.fillText("❄️", 0, 0);
+          ctx.drawImage(snowSprite, -f.size / 2, -f.size / 2, f.size, f.size);
           ctx.restore();
         } else {
           ctx.beginPath();
           ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
-          // Subtle frosted tint in Light Mode, glowing white in Dark Mode
           ctx.fillStyle = isDark
             ? `rgba(255, 252, 248, ${f.opacity})`
             : `rgba(182, 166, 152, ${f.opacity * 0.8})`;

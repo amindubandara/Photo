@@ -387,6 +387,7 @@ html[data-theme="dark"] .theme-toggle .icon-sun {
   gap: 0.5rem;
   height: clamp(290px, 36vw, 460px);
   background: var(--bg-cream);
+  contain: layout paint style;
 }
 
 .strip-panel {
@@ -396,18 +397,21 @@ html[data-theme="dark"] .theme-toggle .icon-sun {
   height: 100%;
   overflow: hidden;
   cursor: pointer;
-  will-change: flex-grow;
-  transition: flex 0.22s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+  contain: layout paint;
+  will-change: flex-grow, opacity;
+  transition: flex 0.14s ease-out, opacity 0.14s ease-out;
 }
 
 .accordion-strip:hover .strip-panel,
 .accordion-strip:focus-within .strip-panel {
   flex: 0.65;
+  opacity: 0.78;
 }
 
 .accordion-strip .strip-panel:hover,
 .accordion-strip .strip-panel:focus-visible {
   flex: 3.1;
+  opacity: 1;
   outline: none;
 }
 
@@ -416,15 +420,12 @@ html[data-theme="dark"] .theme-toggle .icon-sun {
   height: 100%;
   object-fit: cover;
   will-change: transform;
-  transition: transform 0.25s ease, filter 0.18s ease;
-}
-
-.accordion-strip:hover .strip-panel:not(:hover) img {
-  filter: brightness(0.84);
+  transform: translateZ(0);
+  transition: transform 0.18s ease-out;
 }
 
 .strip-panel:hover img {
-  transform: scale(1.04);
+  transform: scale(1.03) translateZ(0);
 }
 
 .panel-caption {
@@ -436,8 +437,8 @@ html[data-theme="dark"] .theme-toggle .icon-sun {
   color: #fff;
   text-align: left;
   opacity: 0;
-  transform: translateY(8px);
-  transition: opacity 0.18s ease, transform 0.18s ease;
+  transform: translateY(6px);
+  transition: opacity 0.14s ease-out, transform 0.14s ease-out;
   text-shadow: 0 2px 14px rgba(0, 0, 0, 0.55);
   pointer-events: none;
 }
