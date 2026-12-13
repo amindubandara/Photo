@@ -1,0 +1,70 @@
+name: Sync Google Drive Reels
+
+on:
+  schedule:
+    - cron: "0 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Fetch Google Drive folder and update reels.json
+        run: |
+          python3 - <<'PY'
+          import json, re, urllib.request
+          from pathlib import Path
+
+          folder_url = "https://drive.google.com/drive/folders/1Np4-S2qVqYQtKcpQm2Uk6EMIgtrEF3Qq"
+          req = urllib.request.Request(folder_url, headers={"User-Agent": "Mozilla/5.0"})
+          html = urllib.request.urlopen(req, timeout=20).read().decode("utf-8", errors="ignore")
+
+          ids = []
+          for m in re.findall(r'data-id="([a-zA-Z0-9_-]{25,40})"', html):
+              if m not in ids:
+                  ids.append(m)
+
+          if not ids:
+              print("No Drive IDs found; keeping existing reels.json")
+              raise SystemExit(0)
+
+          path = Path("reels.json")
+          existing = json.loads(path.read_text(encoding="utf-8")) if path.exists() else []
+          known = {item["id"]: item for item in existing if "id" in item}
+
+          updated = []
+          for idx, fid in enumerate(ids, start=1):
+              if fid in known:
+                  updated.append(known[fid])
+              else:
+                  updated.append({
+                      "id": fid,
+                      "title": f"Wedding Reel {idx:02d}",
+                      "subtitle": "New Upload",
+                      "poster": f"https://drive.google.com/thumbnail?id={fid}&sz=w1000"
+                  })
+
+          if updated != existing:
+              path.write_text(json.dumps(updated, indent=2) + "\n", encoding="utf-8")
+              print(f"Updated reels.json with {len(updated)} reels")
+          else:
+              print("No new reels found")
+          PY
+
+      - name: Commit and push if reels.json changed
+        run: |
+          if [ -n "$(git status --porcelain reels.json)" ]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "github-actions[bot]@users.noreply.github.com"
+            git add reels.json
+            git commit -m "Auto-sync new wedding reels from Google Drive"
+            git push
+          else
+            echo "Nothing to commit"
+          fi

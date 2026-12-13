@@ -509,6 +509,94 @@ document.addEventListener("DOMContentLoaded", () => {
     filmCards.forEach((card) => filmObserver.observe(card));
   }
 
+  // Auto-sync any newly added Google Drive reels on refresh (reels.php on XAMPP, reels.json on GitHub Pages)
+  const filmsGrid = document.querySelector("#films .films-grid");
+  if (filmsGrid) {
+    const existingIds = new Set();
+    filmCards.forEach((card) => {
+      if (card.dataset.driveId) existingIds.add(card.dataset.driveId);
+      const link = card.querySelector(".film-link");
+      if (link && link.href) {
+        const m = link.href.match(/\/d\/([a-zA-Z0-9_-]{25,40})/);
+        if (m) existingIds.add(m[1]);
+      }
+    });
+
+    const appendNewReelCard = (reel) => {
+      if (!reel || !reel.id || existingIds.has(reel.id)) return;
+      existingIds.add(reel.id);
+
+      const title = reel.title || "Wedding Reel";
+      const subtitle = (reel.subtitle || "New Upload").toUpperCase();
+      const poster = reel.poster || `https://drive.google.com/thumbnail?id=${reel.id}&sz=w1000`;
+
+      const article = document.createElement("article");
+      article.className = "film-card reveal visible";
+      article.dataset.driveId = reel.id;
+      article.dataset.poster = poster;
+
+      article.innerHTML = `
+        <div class="film-stage" role="button" tabindex="0" aria-label="Play ${title} full-screen with sound">
+          <img class="film-video" src="${poster}" alt="${title} preview frame" loading="lazy" />
+          <div class="film-overlay">
+            <span class="film-badge" aria-hidden="true">Click to watch</span>
+          </div>
+        </div>
+        <div class="film-meta">
+          <div>
+            <h3>${title.toUpperCase()}</h3>
+            <span>${subtitle} &bull; PHOTO BAKERY</span>
+          </div>
+          <a href="https://drive.google.com/file/d/${reel.id}/view" target="_blank" rel="noopener noreferrer" class="film-link">Watch &#8599;</a>
+        </div>
+      `;
+
+      const triggerOpen = () => openFilmModal({ driveId: reel.id, poster, title });
+      const stage = article.querySelector(".film-stage");
+      stage.addEventListener("click", triggerOpen);
+      stage.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          triggerOpen();
+        }
+      });
+      article.querySelector(".film-link").addEventListener("click", (e) => {
+        e.preventDefault();
+        triggerOpen();
+      });
+
+      filmsGrid.appendChild(article);
+    };
+
+    const syncReels = async () => {
+      let list = null;
+      // Try live PHP sync first (works on XAMPP / PHP servers)
+      try {
+        const res = await fetch("reels.php", { cache: "no-store" });
+        const ct = res.headers.get("content-type") || "";
+        if (res.ok && ct.includes("application/json")) {
+          const data = await res.json();
+          if (data && Array.isArray(data.reels)) list = data.reels;
+        }
+      } catch (_) {}
+
+      // Fallback to reels.json (updated by GitHub Action for GitHub Pages)
+      if (!list) {
+        try {
+          const res = await fetch("reels.json", { cache: "no-store" });
+          if (res.ok) {
+            const data = await res.json();
+            if (Array.isArray(data)) list = data;
+          }
+        } catch (_) {}
+      }
+
+      if (list) list.forEach(appendNewReelCard);
+    };
+
+    syncReels();
+  }
+
   // Scroll Reveal Animations
   const revealEls = document.querySelectorAll(".reveal");
   if ("IntersectionObserver" in window) {
