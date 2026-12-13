@@ -302,14 +302,18 @@ document.addEventListener("DOMContentLoaded", () => {
     startAboutBg();
   }
 
-  // Wedding Films Hover-to-Show & Play (Google Drive Preview)
-  const filmCards = document.querySelectorAll(".film-card");
+  // Wedding Films Auto-Play on Scroll + Hover-to-Show & Play (Google Drive Preview)
+  const filmCards = Array.from(document.querySelectorAll(".film-card"));
+  const filmControllers = [];
+
   filmCards.forEach((card) => {
     const driveId = card.dataset.driveId;
     const iframe = card.querySelector(".film-iframe");
     if (!driveId || !iframe) return;
 
-    const previewUrl = `https://drive.google.com/file/d/${driveId}/preview?autoplay=1`;
+    const previewUrl = `https://drive.google.com/file/d/${driveId}/preview?autoplay=1&muted=1`;
+    let isHovered = false;
+    let isInView = false;
 
     const showVideo = () => {
       if (iframe.getAttribute("src") !== previewUrl) {
@@ -323,18 +327,57 @@ document.addEventListener("DOMContentLoaded", () => {
       iframe.setAttribute("src", "");
     };
 
-    card.addEventListener("mouseenter", showVideo);
-    card.addEventListener("mouseleave", hideVideo);
+    const syncState = () => {
+      if (isHovered || isInView) showVideo();
+      else hideVideo();
+    };
+
+    card.addEventListener("mouseenter", () => {
+      isHovered = true;
+      syncState();
+    });
+
+    card.addEventListener("mouseleave", () => {
+      isHovered = false;
+      syncState();
+    });
 
     // Tap/click support for mobile devices
     const stage = card.querySelector(".film-stage");
     if (stage) {
       stage.addEventListener("click", () => {
-        if (card.classList.contains("is-playing")) hideVideo();
-        else showVideo();
+        if (card.classList.contains("is-playing")) {
+          isHovered = false;
+          isInView = false;
+          hideVideo();
+        } else {
+          isHovered = true;
+          showVideo();
+        }
       });
     }
+
+    filmControllers.push({
+      card,
+      setInView: (visible) => {
+        isInView = visible;
+        syncState();
+      },
+    });
   });
+
+  if ("IntersectionObserver" in window && filmControllers.length) {
+    const filmObserver = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          const ctrl = filmControllers.find((c) => c.card === entry.target);
+          if (ctrl) ctrl.setInView(entry.isIntersecting);
+        });
+      },
+      { threshold: 0.3 }
+    );
+    filmControllers.forEach((ctrl) => filmObserver.observe(ctrl.card));
+  }
 
   // Scroll Reveal Animations
   const revealEls = document.querySelectorAll(".reveal");
