@@ -186,8 +186,7 @@ document.addEventListener("DOMContentLoaded", () => {
   let coverflowNodes = [];
   let coverflowItems = [];
   let cfIndex = 0;
-  let cfPlaying = false;
-  let cfHovering = false;
+  let cfPlaying = true;
   let cfTimer = null;
 
   const getCoverflowOffset = (index, active, total) => {
@@ -266,7 +265,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
   const startCfTimer = () => {
     stopCfTimer();
-    if ((!cfPlaying && !cfHovering) || coverflowNodes.length <= 1) return;
+    if (!cfPlaying || coverflowNodes.length <= 1) return;
     cfTimer = window.setInterval(() => {
       cfIndex = (cfIndex + 1) % coverflowNodes.length;
       layoutCoverflow();
@@ -336,17 +335,6 @@ document.addEventListener("DOMContentLoaded", () => {
       coverflowToggle.setAttribute("aria-label", cfPlaying ? "Pause slideshow" : "Play slideshow");
       if (cfPlaying) startCfTimer();
       else stopCfTimer();
-    });
-  }
-
-  if (coverflowWrap) {
-    coverflowWrap.addEventListener("mouseenter", () => {
-      cfHovering = true;
-      startCfTimer();
-    });
-    coverflowWrap.addEventListener("mouseleave", () => {
-      cfHovering = false;
-      if (!cfPlaying) stopCfTimer();
     });
   }
 
