@@ -1811,6 +1811,126 @@ html[data-theme="dark"] .theme-toggle .icon-sun {
   }
 }
 
+/* Events We Capture (Card Grid) */
+.events-section {
+  background: var(--bg-cream);
+}
+
+.events-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1.75rem;
+}
+
+.event-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  transition: transform var(--transition), box-shadow var(--transition);
+}
+
+.event-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 18px 38px rgba(42, 30, 27, 0.08);
+}
+
+.event-media {
+  position: relative;
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+  background: var(--bg-warm);
+}
+
+.event-media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.event-card:hover .event-media img {
+  transform: scale(1.05);
+}
+
+.event-tag {
+  position: absolute;
+  top: 0.85rem;
+  left: 0.85rem;
+  padding: 0.28rem 0.72rem;
+  border-radius: 999px;
+  background: rgba(250, 246, 240, 0.92);
+  color: var(--burgundy);
+  font-size: 0.65rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.16);
+}
+
+html[data-theme="dark"] .event-tag {
+  background: rgba(20, 18, 16, 0.88);
+  color: #e0b1b6;
+}
+
+.event-body {
+  padding: 1.45rem 1.4rem 1.65rem;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+}
+
+.event-body h3 {
+  font-family: var(--font-serif);
+  font-size: 1.25rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: var(--burgundy);
+  margin: 0 0 0.45rem;
+}
+
+.event-body p {
+  margin: 0 0 1.15rem;
+  font-size: 0.86rem;
+  color: var(--ink-muted);
+  flex: 1;
+}
+
+.event-link {
+  align-self: flex-start;
+  font-size: 0.72rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--espresso);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 0.42rem 0.9rem;
+  transition: all 0.25s ease;
+}
+
+.event-link:hover {
+  background: var(--espresso);
+  border-color: var(--espresso);
+  color: #fff;
+}
+
+html[data-theme="dark"] .event-link:hover {
+  color: #1c1514;
+}
+
+@media (max-width: 960px) {
+  .events-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 640px) {
+  .events-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
 /* December Festive Snowfall Canvas (Auto-enabled only in December) */
 .snow-canvas {
   position: fixed;
