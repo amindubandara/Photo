@@ -1,0 +1,61 @@
+{
+    "studioName": "SAMADHI AKASH PHOTOGRAPHY",
+    "studioSub": "PHOTO BAKERY",
+    "heroKicker": "SAMADHI AKASH PHOTOGRAPHY • PHOTO BAKERY • PINNAWALA, RAMBUKKANA",
+    "heroLine1": "TURNING YOUR LOVE STORY INTO",
+    "heroLine2Prefix": "A BEAUTIFULLY CAPTURED",
+    "heroLine2Highlight": "CELEBRATION",
+    "heroSubtitle": "“Capturing Moments, Unleashing Emotions.” Hover over any frame below to expand its story.",
+    "aboutSub": "CAPTURING MOMENTS, UNLEASHING EMOTIONS — PINNAWALA, RAMBUKKANA, SRI LANKA.",
+    "whatsappNumber": "94713139965",
+    "whatsappDisplay": "+94 71 313 9965",
+    "address": "Samadhi, Kiriwandeniya Rd, Pinnawala, Rambukkana, Sri Lanka",
+    "facebookUrl": "https://www.facebook.com/share/1JN8Y3QWE7/?mibextid=wwXIfr",
+    "founderName": "Samadhi",
+    "founderRole": "Lead Photographer & Founder",
+    "founderBio": "Art director and lead wedding photographer crafting natural, emotion-driven stories across Sri Lanka.",
+    "events": [
+        {
+            "tag": "Full Day",
+            "title": "WEDDINGS & PORUWA",
+            "description": "Complete coverage of your Kandyan, traditional, or modern wedding ceremony with timeless poise.",
+            "image": "assets/images/film-thumb-3.jpg"
+        },
+        {
+            "tag": "Celebration",
+            "title": "HOMECOMINGS & RECEPTIONS",
+            "description": "Vibrant candid moments, family portraits, and evening dance floor energy documented seamlessly.",
+            "image": "assets/images/796968301_1382153431645788_3392816335517486677_n.jpg"
+        },
+        {
+            "tag": "Outdoor",
+            "title": "PRE-SHOOTS & ENGAGEMENTS",
+            "description": "Relaxed golden-hour couple sessions in misty hills, beaches, or heritage locations across Sri Lanka.",
+            "image": "assets/images/808240049_1382154064979058_1042374638014225565_n.jpg"
+        },
+        {
+            "tag": "Editorial",
+            "title": "BRIDAL & COUPLE PORTRAITS",
+            "description": "Fine-art editorial portraits highlighting bridal styling, details, and genuine emotion.",
+            "image": "assets/images/774033626_1320581144469684_8729399554527360492_n.jpg"
+        },
+        {
+            "tag": "Milestones",
+            "title": "BIRTHDAYS & PRIVATE EVENTS",
+            "description": "Warm, natural storytelling for milestone birthdays, anniversaries, and intimate family gatherings.",
+            "image": "assets/images/775379551_1320583394469459_6734947663822215545_n.jpg"
+        },
+        {
+            "tag": "Aerial 4K",
+            "title": "DESTINATION & DRONE EVENTS",
+            "description": "Multi-day destination coverage with stabilized 4K cinema and breathtaking aerial drone visuals.",
+            "image": "assets/images/film-thumb-2.jpg"
+        },
+        {
+            "tag": "Celebration",
+            "title": "EVENING",
+            "description": "NIGHT",
+            "image": "assets/images/1797402998_ev6_475647521_574301642430975_6941396264441241635_n.jpg"
+        }
+    ]
+}

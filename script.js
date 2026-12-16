@@ -768,12 +768,80 @@ document.addEventListener("DOMContentLoaded", () => {
     syncReels();
   }
 
-  // Auto-update curved hero accordion strip with the 8 newest photos
-  // (live via hero-photos.php on XAMPP, hero-photos.json via GitHub Action on GitHub Pages)
+  // Auto-update curved hero accordion strip (8 newest) AND Collections 3D coverflow (all photos)
   const accordionPanels = Array.from(document.querySelectorAll("#accordionStrip .strip-panel img"));
-  if (accordionPanels.length) {
+  const galleryGridEl = document.getElementById("galleryGrid");
+
+  const syncGalleryPhotos = (allPhotos) => {
+    if (!galleryGridEl || !Array.isArray(allPhotos) || !allPhotos.length) return;
+
+    const currentSet = new Set(allPhotos);
+    // Remove cards whose photo was deleted in admin.php
+    for (let i = frameCards.length - 1; i >= 0; i--) {
+      const card = frameCards[i];
+      const img = card.querySelector("img");
+      const src = img ? img.getAttribute("src") : "";
+      if (src && !currentSet.has(src)) {
+        card.remove();
+        frameCards.splice(i, 1);
+      }
+    }
+
+    const existingSrcs = new Set(
+      frameCards.map((c) => c.querySelector("img")?.getAttribute("src")).filter(Boolean)
+    );
+
+    const activeFilterBtn = document.querySelector(".filter-btn.active");
+    const activeFilter = activeFilterBtn ? activeFilterBtn.dataset.filter : "all";
+
+    // Prepend newly uploaded photos so they appear first in Collections
+    const newOnes = allPhotos.filter((p) => !existingSrcs.has(p));
+    newOnes.reverse().forEach((photoPath, idx) => {
+      const article = document.createElement("article");
+      article.className = "frame-card reveal visible";
+      if (activeFilter !== "all" && activeFilter !== "portraits") {
+        article.classList.add("is-hidden");
+      }
+      const num = existingSrcs.size + idx + 1;
+      article.dataset.category = "portraits";
+      article.dataset.title = `Featured Moment ${num}`;
+      article.dataset.location = "Samadhi Akash Photography";
+      article.dataset.medium = "Photo Bakery";
+
+      article.innerHTML = `
+        <button class="frame-trigger" aria-label="Open Featured Moment ${num} in lightbox">
+          <div class="frame-image">
+            <img src="${photoPath}" alt="Featured wedding moment" loading="lazy" />
+          </div>
+          <div class="frame-meta">
+            <h3>FEATURED MOMENT ${num}</h3>
+            <span>PORTRAITS &bull; PHOTO BAKERY</span>
+          </div>
+        </button>
+      `;
+
+      const trigger = article.querySelector(".frame-trigger");
+      trigger.addEventListener("click", () => openLightbox(article, trigger));
+
+      galleryGridEl.prepend(article);
+      frameCards.unshift(article);
+    });
+
+    // Update "All (N)" label
+    const allBtn = document.querySelector('.filter-btn[data-filter="all"]');
+    if (allBtn) {
+      allBtn.textContent = `All (${frameCards.length})`;
+    }
+
+    if (newOnes.length || currentSet.size !== existingSrcs.size) {
+      rebuildCoverflow();
+    }
+  };
+
+  if (accordionPanels.length || galleryGridEl) {
     const syncHeroPhotos = async () => {
       let photos = null;
+      let allPhotos = null;
       try {
         const res = await fetch("hero-photos.php", { cache: "no-store" });
         const ct = res.headers.get("content-type") || "";
@@ -781,6 +849,9 @@ document.addEventListener("DOMContentLoaded", () => {
           const data = await res.json();
           if (data && Array.isArray(data.photos) && data.photos.length) {
             photos = data.photos;
+          }
+          if (data && Array.isArray(data.allPhotos) && data.allPhotos.length) {
+            allPhotos = data.allPhotos;
           }
         }
       } catch (_) {}
@@ -802,10 +873,86 @@ document.addEventListener("DOMContentLoaded", () => {
           }
         });
       }
+
+      if (allPhotos) {
+        syncGalleryPhotos(allPhotos);
+      }
     };
 
     syncHeroPhotos();
   }
+
+  // Apply Admin Panel edits from site-data.json (works on both XAMPP & GitHub Pages)
+  const applySiteData = async () => {
+    try {
+      const res = await fetch("site-data.json", { cache: "no-store" });
+      if (!res.ok) return;
+      const data = await res.json();
+
+      const setText = (sel, val) => {
+        if (!val) return;
+        const el = document.querySelector(sel);
+        if (el) el.textContent = val;
+      };
+
+      setText(".brand-name", data.studioName);
+      setText(".brand-sub", data.studioSub);
+      setText(".hero-kicker", data.heroKicker);
+      setText(".hero-subtitle", data.heroSubtitle);
+      setText(".statement-sub", data.aboutSub);
+
+      const heroLines = document.querySelectorAll(".hero-headline .hero-line");
+      if (heroLines[0] && data.heroLine1) heroLines[0].textContent = data.heroLine1;
+      if (heroLines[1] && data.heroLine2Prefix && data.heroLine2Highlight) {
+        const oval = heroLines[1].querySelector(".sketch-oval");
+        const ovalHtml = oval ? oval.outerHTML : "";
+        heroLines[1].innerHTML = `${data.heroLine2Prefix} <span class="circled-word">${data.heroLine2Highlight}${ovalHtml}</span>`;
+      }
+
+      if (data.whatsappNumber) {
+        document.querySelectorAll('a[href^="https://wa.me/"]').forEach((a) => {
+          a.href = `https://wa.me/${data.whatsappNumber}`;
+          if (a.textContent.includes("+") && data.whatsappDisplay) {
+            a.textContent = data.whatsappDisplay;
+          }
+        });
+      }
+
+      if (data.facebookUrl) {
+        document.querySelectorAll('a[href*="facebook.com"]').forEach((a) => {
+          a.href = data.facebookUrl;
+        });
+      }
+
+      setText("#team .team-role", data.founderRole);
+      setText("#team .team-body h3", data.founderName);
+      setText("#team .team-body p", data.founderBio);
+
+      if (Array.isArray(data.events)) {
+        const eventsGrid = document.querySelector("#events .events-grid");
+        if (eventsGrid) {
+          eventsGrid.innerHTML = "";
+          data.events.forEach((ev) => {
+            const article = document.createElement("article");
+            article.className = "event-card reveal visible";
+            article.innerHTML = `
+              <div class="event-media">
+                <img src="${ev.image || "assets/images/film-thumb-3.jpg"}" alt="${ev.title || "Event"}" loading="lazy" />
+                <span class="event-tag">${ev.tag || "Event"}</span>
+              </div>
+              <div class="event-body">
+                <h3>${ev.title || ""}</h3>
+                <p>${ev.description || ""}</p>
+                <a href="#inquire" class="event-link">Book Event &#8599;</a>
+              </div>
+            `;
+            eventsGrid.appendChild(article);
+          });
+        }
+      }
+    } catch (_) {}
+  };
+  applySiteData();
 
   // Scroll Reveal Animations
   const revealEls = document.querySelectorAll(".reveal");

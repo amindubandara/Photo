@@ -33,6 +33,24 @@ if (is_dir($dir)) {
 }
 
 usort($files, fn($a, $b) => $b['mtime'] <=> $a['mtime']);
-$newest = array_map(fn($f) => $f['path'], array_slice($files, 0, 8));
 
-echo json_encode(['photos' => $newest], JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES);
+$seenHashes = [];
+$uniquePaths = [];
+foreach ($files as $f) {
+    $hash = @md5_file(__DIR__ . '/' . $f['path']);
+    if ($hash && isset($seenHashes[$hash])) {
+        continue;
+    }
+    if ($hash) {
+        $seenHashes[$hash] = true;
+    }
+    $uniquePaths[] = $f['path'];
+}
+
+$allPhotos = $uniquePaths;
+$newest = array_slice($allPhotos, 0, 8);
+
+echo json_encode([
+    'photos' => $newest,
+    'allPhotos' => $allPhotos,
+], JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES);
